@@ -58,12 +58,12 @@
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/f0b598831b0ff29c/WebGL.loader.js";
+      var loaderUrl = buildUrl + "/8038c08253d2f12b/WebGL.loader.js";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/f0b598831b0ff29c/WebGL.data",
-        frameworkUrl: buildUrl + "/f0b598831b0ff29c/WebGL.framework.js",
-        codeUrl: buildUrl + "/f0b598831b0ff29c/WebGL.wasm",
+        dataUrl: buildUrl + "/8038c08253d2f12b/WebGL.data",
+        frameworkUrl: buildUrl + "/8038c08253d2f12b/WebGL.framework.js",
+        codeUrl: buildUrl + "/8038c08253d2f12b/WebGL.wasm",
         streamingAssetsUrl: "StreamingAssets",
 
         // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
@@ -121,6 +121,19 @@
       }
 
 
+
+      function fitPlayer() {
+        if (document.fullscreenElement) return;
+        const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
+          || window.innerWidth <= 960 || window.innerHeight < 638;
+        document.querySelector("#unity-container").className = mobile ? "unity-mobile" : "unity-desktop";
+        canvas.className = mobile ? "unity-mobile" : "";
+        fullscreenContainer.style.width = mobile ? "100%" : "960px";
+        fullscreenContainer.style.height = mobile ? "100%" : "600px";
+      }
+      window.addEventListener("resize", fitPlayer);
+      document.addEventListener("fullscreenchange", fitPlayer);
+      fitPlayer();
       var script = document.createElement("script");
       script.src = loaderUrl;
       script.onload = () => {
