@@ -58,13 +58,14 @@
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/94e309a3d9c3726a/WebGL.loader.js";
+      var loaderUrl = buildUrl + "/91d2cc52516e0f9e/WebGL.loader.js";
       var config = {
         arguments: [],
         autoSyncPersistentDataPath: true,
-        dataUrl: buildUrl + "/94e309a3d9c3726a/WebGL.data",
-        frameworkUrl: buildUrl + "/94e309a3d9c3726a/WebGL.framework.js",
-        codeUrl: buildUrl + "/94e309a3d9c3726a/WebGL.wasm",
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, navigator.maxTouchPoints > 0 ? 1.5 : 2),
+        dataUrl: buildUrl + "/91d2cc52516e0f9e/WebGL.data",
+        frameworkUrl: buildUrl + "/91d2cc52516e0f9e/WebGL.framework.js",
+        codeUrl: buildUrl + "/91d2cc52516e0f9e/WebGL.wasm",
         streamingAssetsUrl: "StreamingAssets",
 
         // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
