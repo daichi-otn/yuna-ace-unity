@@ -58,14 +58,14 @@
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/91d2cc52516e0f9e/WebGL.loader.js";
+      var loaderUrl = buildUrl + "/dac005d145afd498/WebGL.loader.js";
       var config = {
         arguments: [],
         autoSyncPersistentDataPath: true,
         devicePixelRatio: Math.min(window.devicePixelRatio || 1, navigator.maxTouchPoints > 0 ? 1.5 : 2),
-        dataUrl: buildUrl + "/91d2cc52516e0f9e/WebGL.data",
-        frameworkUrl: buildUrl + "/91d2cc52516e0f9e/WebGL.framework.js",
-        codeUrl: buildUrl + "/91d2cc52516e0f9e/WebGL.wasm",
+        dataUrl: buildUrl + "/dac005d145afd498/WebGL.data",
+        frameworkUrl: buildUrl + "/dac005d145afd498/WebGL.framework.js",
+        codeUrl: buildUrl + "/dac005d145afd498/WebGL.wasm",
         streamingAssetsUrl: "StreamingAssets",
 
         // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
@@ -124,8 +124,24 @@
 
 
 
+      let viewportFullscreen = false;
+      const playerContainer = document.querySelector("#unity-container");
+      const fullscreenExit = document.createElement("button");
+      fullscreenExit.id = "yna-fullscreen-exit";
+      fullscreenExit.textContent = "全画面解除";
+      fullscreenExit.hidden = true;
+      fullscreenExit.style.cssText = "position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:21;padding:7px 12px;font:500 14px sans-serif;min-height:36px;border:1px solid #93c7b5;border-radius:8px;background:#102e35e6;color:white;cursor:pointer";
+      fullscreenContainer.appendChild(fullscreenExit);
       function fitPlayer() {
-        if (document.fullscreenElement) return;
+        if (document.fullscreenElement === fullscreenContainer || viewportFullscreen) {
+          fullscreenContainer.style.width = "100%";
+          fullscreenContainer.style.height = "100%";
+          fullscreenExit.hidden = false;
+          fullscreenContainer.dataset.displayMode = viewportFullscreen ? "viewport" : "native";
+          return;
+        }
+        fullscreenExit.hidden = true;
+        fullscreenContainer.dataset.displayMode = "normal";
         const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
           || window.innerWidth <= 960 || window.innerHeight < 638;
         document.querySelector("#unity-container").className = mobile ? "unity-mobile" : "unity-desktop";
@@ -133,12 +149,54 @@
         fullscreenContainer.style.width = mobile ? "100%" : "960px";
         fullscreenContainer.style.height = mobile ? "100%" : "600px";
       }
+      function fitViewportFullscreen() {
+        viewportFullscreen = true;
+        playerContainer.className = "unity-mobile";
+        canvas.className = "unity-mobile";
+        fitPlayer();
+      }
+      async function togglePlayerFullscreen() {
+        if (viewportFullscreen) {
+          viewportFullscreen = false;
+          fitPlayer();
+          return;
+        }
+        if (document.fullscreenElement === fullscreenContainer) {
+          try { await document.exitFullscreen(); } catch (error) { fitPlayer(); }
+          return;
+        }
+        if (!document.fullscreenEnabled || typeof fullscreenContainer.requestFullscreen !== "function") {
+          fitViewportFullscreen();
+          return;
+        }
+        try {
+          await fullscreenContainer.requestFullscreen();
+          fitPlayer();
+        } catch (error) {
+          fitViewportFullscreen();
+        }
+      }
+      fullscreenExit.addEventListener("click", togglePlayerFullscreen);
+      window.addEventListener("keydown", (event) => {
+        if (viewportFullscreen && event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          togglePlayerFullscreen();
+        }
+      }, true);
       window.addEventListener("resize", fitPlayer);
       document.addEventListener("fullscreenchange", fitPlayer);
       fitPlayer();
+
+      const startButton = document.createElement("button");
+      startButton.id = "yna-start-game";
+      startButton.textContent = "読み込み中…";
+      startButton.disabled = true;
+      startButton.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;padding:20px 28px;font:600 20px sans-serif;border:0;border-radius:14px;background:#a2f1c6;color:#102e35;min-height:64px;cursor:pointer";
+      document.body.appendChild(startButton);
       var script = document.createElement("script");
       script.src = loaderUrl;
-      script.onload = () => {
+      function launchUnity() {
         const loadingContainer = document.querySelector("#unity-loading-container");
         const progressBarFull = document.querySelector("#unity-progress-bar-full");
 
@@ -151,7 +209,7 @@
           }
         }).then((unityInstance) => {
                 document.querySelector("#unity-fullscreen-button").onclick = () => {
-                  unityInstance.SetFullscreen(1);
+                  togglePlayerFullscreen();
                 };
 
               }).catch((message) => {
@@ -159,6 +217,15 @@
               });
             };
 
+
+      script.onload = () => {
+        startButton.disabled = false;
+        startButton.textContent = "画面をタップして開始";
+        startButton.addEventListener("click", () => {
+          startButton.remove();
+          launchUnity();
+        }, { once: true });
+      };
       document.body.appendChild(script);
 
     </script>
